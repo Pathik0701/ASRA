@@ -1,77 +1,89 @@
-def generate_response(question: str) -> str:
+def generate_response(intent: str, language: str = "hi") -> str:
 
-    text = question.lower().strip()
+    # -------------------------------------------------
+    # HINDI RESPONSES
+    # -------------------------------------------------
 
-    # ---------------------------------------------
-    # EXPENSES
-    # ---------------------------------------------
+    if language == "hi":
 
-    if (
-        "expense" in text
-        or "money" in text
-        or "budget" in text
-    ):
-        return (
-            "You can manage your household expenses by "
-            "first listing your monthly income and regular "
-            "expenses. Divide your spending into food, "
-            "education, bills, healthcare, travel and savings. "
-            "ASRA can help you track these expenses."
-        )
+        if intent == "expense":
+            return (
+                "मैं आपके घरेलू खर्चों को व्यवस्थित करने में "
+                "मदद कर सकती हूँ। आप खर्चों को भोजन, शिक्षा, "
+                "बिजली, स्वास्थ्य और यात्रा जैसी श्रेणियों में "
+                "बाँट सकते हैं।"
+            )
 
-    # ---------------------------------------------
-    # BANKING
-    # ---------------------------------------------
+        elif intent == "banking":
+            return (
+                "बैंक खाता खोलने के लिए अपने नजदीकी बैंक की "
+                "शाखा में जाएँ और आवश्यक दस्तावेजों के बारे में "
+                "जानकारी लें। अपना OTP, PIN या पासवर्ड किसी "
+                "के साथ साझा न करें।"
+            )
 
-    if (
-        "bank" in text
-        or "banking" in text
-        or "account" in text
-    ):
-        return (
-            "For basic banking work, keep your required "
-            "documents ready and use your bank's official "
-            "branch or application. Never share your OTP, "
-            "PIN, password or other confidential banking "
-            "information with anyone."
-        )
+        elif intent == "scheme":
+            return (
+                "मैं आपको सरकारी योजनाओं की जानकारी सरल भाषा "
+                "में समझने में मदद कर सकती हूँ। आप महिलाओं, "
+                "शिक्षा, स्वास्थ्य, आवास, रोजगार और पेंशन से "
+                "संबंधित योजनाओं के बारे में पूछ सकती हैं। "
+                "पात्रता और आवेदन की जानकारी आधिकारिक स्रोत "
+                "से सत्यापित करें।"
+            )
 
-    # ---------------------------------------------
-    # GOVERNMENT SCHEMES
-    # ---------------------------------------------
+        elif intent == "reminder":
+            return (
+                "मैं आपकी याद रखने वाली चीजों को व्यवस्थित "
+                "करने में मदद कर सकती हूँ। अभी वास्तविक "
+                "रिमाइंडर सेट करने की सुविधा विकसित की जा रही है।"
+            )
 
-    if (
-        "scheme" in text
-        or "government" in text
-    ):
-        return (
-            "ASRA can help you understand government schemes "
-            "in simple language. You can explore schemes "
-            "related to women, education, housing, healthcare, "
-            "employment and pensions."
-        )
+        else:
+            return (
+                "नमस्ते! मैं ASRA हूँ। मैं घरेलू खर्चों, "
+                "बैंकिंग, सरकारी योजनाओं और रोजमर्रा के "
+                "कामों में आपकी मदद कर सकती हूँ।"
+            )
 
-    # ---------------------------------------------
-    # DAILY TASKS
-    # ---------------------------------------------
+    # -------------------------------------------------
+    # ENGLISH RESPONSES
+    # -------------------------------------------------
 
-    if (
-        "daily" in text
-        or "task" in text
-        or "house" in text
-    ):
-        return (
-            "ASRA can help you organize household tasks, "
-            "manage expenses, understand basic banking "
-            "processes and find useful support programs."
-        )
+    else:
 
-    # ---------------------------------------------
-    # DEFAULT
-    # ---------------------------------------------
+        if intent == "expense":
+            return (
+                "I can help you organize household expenses. "
+                "You can categorize spending into food, "
+                "education, bills, healthcare, travel and savings."
+            )
 
-    return (
-        "I can currently help with household expenses, "
-        "banking, government schemes and daily household "
-        "tasks. Ask me a question about any of these topics."
-    )
+        elif intent == "banking":
+            return (
+                "For opening a bank account, visit your bank's "
+                "official branch and ask about the required "
+                "documents. Never share your OTP, PIN or password."
+            )
+
+        elif intent == "scheme":
+            return (
+                "I can help explain government schemes related "
+                "to women, education, healthcare, housing, "
+                "employment and pensions. Please verify eligibility "
+                "and application details through official sources."
+            )
+
+        elif intent == "reminder":
+            return (
+                "I can help you organize things you need to "
+                "remember. Actual reminder scheduling is "
+                "still being developed."
+            )
+
+        else:
+            return (
+                "Hello! I am ASRA. I can help you with household "
+                "expenses, banking guidance, government schemes "
+                "and daily tasks."
+            )

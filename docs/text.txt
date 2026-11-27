@@ -4,3 +4,7 @@ uvicorn app.main:app --reload
 
 frontend run :
 npm run dev
+
+user1 :
+asra@gmail.com
+Asra@1234
