@@ -29,12 +29,29 @@ export default function DashboardPage() {
 
   const router = useRouter();
 
+  
   const handleLogout = () => {
+    const rawUser = localStorage.getItem("user");
+
+    if (rawUser) {
+      try {
+        const loggedInUser = JSON.parse(rawUser);
+
+        if (loggedInUser.email) {
+          const chatKey = `asra_chat_history_${loggedInUser.email}`;
+          localStorage.removeItem(chatKey);
+        }
+      } catch (error) {
+        console.error("Could not clear chat history:", error);
+      }
+    }
+
     localStorage.removeItem("access_token");
     localStorage.removeItem("user");
 
     router.replace("/login");
   };
+
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 

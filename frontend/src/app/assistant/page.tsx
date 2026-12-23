@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import VoiceButton from "@/components/assistant/VoiceButton";
 
 import {
   ArrowLeft,
@@ -53,6 +54,7 @@ const quickQuestions = [
 ];
 
 
+
 export default function AssistantPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -62,8 +64,55 @@ export default function AssistantPage() {
     },
   ]);
 
+  const [isHistoryLoaded, setIsHistoryLoaded] = useState(false);
+  const [chatStorageKey, setChatStorageKey] = useState<string | null>(null);
+
+  // Load the logged-in user's previous chat
+  useEffect(() => {
+    const rawUser = localStorage.getItem("user");
+
+    if (!rawUser) {
+      setIsHistoryLoaded(true);
+      return;
+    }
+
+    try {
+      const loggedInUser = JSON.parse(rawUser);
+
+      if (!loggedInUser.email) {
+        setIsHistoryLoaded(true);
+        return;
+      }
+
+      const key = `asra_chat_history_${loggedInUser.email}`;
+      setChatStorageKey(key);
+
+      const savedMessages = localStorage.getItem(key);
+
+      if (savedMessages) {
+        const parsedMessages = JSON.parse(savedMessages);
+
+        if (Array.isArray(parsedMessages)) {
+          setMessages(parsedMessages);
+        }
+      }
+    } catch (error) {
+      console.error("Could not load chat history:", error);
+    }
+
+    setIsHistoryLoaded(true);
+  }, []);
+
+  // Save messages whenever the conversation changes
+  useEffect(() => {
+    if (!isHistoryLoaded || !chatStorageKey) return;
+
+    localStorage.setItem(chatStorageKey, JSON.stringify(messages));
+  }, [messages, isHistoryLoaded, chatStorageKey]);
+
   const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
+
 
   const sendMessage = async (question?: string) => {
     const messageText = question ?? input.trim();
@@ -84,6 +133,12 @@ export default function AssistantPage() {
     setInput("");
 
     try {
+      const token = localStorage.getItem("access_token");
+
+      if (!token) {
+        throw new Error("Please log in again to use ASRA Assistant.");
+      }
+
       const response = await fetch(
         "http://localhost:8000/api/assistant/ask",
         {
@@ -91,10 +146,12 @@ export default function AssistantPage() {
 
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
 
           body: JSON.stringify({
             question: messageText,
+            language: "hi",
           }),
         }
       );
@@ -115,6 +172,20 @@ export default function AssistantPage() {
         ...previous,
         assistantMessage,
       ]);
+
+      // Make ASRA speak its response in Hindi
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(data.answer);
+
+        speech.lang = "hi-IN";
+        speech.rate = 0.9;
+        speech.pitch = 1;
+        speech.volume = 1;
+
+        window.speechSynthesis.speak(speech);
+      }
 
     } catch (error) {
 
@@ -429,6 +500,11 @@ export default function AssistantPage() {
 
             </div>
 
+
+            <VoiceButton
+              onTranscript={(text) => sendMessage(text)}
+              onListeningChange={setIsListening}
+            />
 
             <button
               className="send-button"
