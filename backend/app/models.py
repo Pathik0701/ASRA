@@ -62,6 +62,12 @@ class User(Base):
         server_default=func.now()
     )
 
+    updated_at = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
+    )
+
     household = relationship(
         "Household",
         back_populates="user",
@@ -289,4 +295,62 @@ class GovernmentScheme(Base):
     created_at = Column(
         DateTime,
         server_default=func.now()
+    )
+
+
+# =========================================================
+# PENDING EXPENSE
+# =========================================================
+
+class PendingExpense(Base):
+
+    __tablename__ = "pending_expenses"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        unique=True,
+        nullable=False
+    )
+
+    amount = Column(
+        Numeric(10, 2),
+        nullable=True
+    )
+
+    title = Column(
+        String(150),
+        nullable=True
+    )
+
+    category = Column(
+        String(50),
+        nullable=True
+    )
+
+    note = Column(
+        Text,
+        nullable=True
+    )
+
+    language = Column(
+        String(10),
+        default="hi"
+    )
+
+    created_at = Column(
+        DateTime,
+        server_default=func.now()
+    )
+
+    updated_at = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
     )
